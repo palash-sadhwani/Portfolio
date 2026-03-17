@@ -40,9 +40,14 @@ export default function Hero() {
               </span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-pretty text-lg text-white/70 sm:text-xl">
-              {PROFILE.role}. {PROFILE.tagline}
-            </p>
+            <div className="mt-4 max-w-xl">
+              <div className="text-sm font-medium text-white/80 sm:text-base">
+                {PROFILE.role}
+              </div>
+              <p className="mt-2 text-pretty text-lg leading-8 text-white/70 sm:text-xl">
+                {PROFILE.tagline}
+              </p>
+            </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
@@ -56,12 +61,6 @@ export default function Hero() {
                 className="rounded-full border border-white/12 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 transition hover:bg-white/8"
               >
                 Contact
-              </a>
-              <a
-                href="#journey"
-                className="rounded-full px-3 py-3 text-sm text-white/60 hover:text-white"
-              >
-                My journey →
               </a>
             </div>
 

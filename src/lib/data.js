@@ -1,7 +1,8 @@
 export const PROFILE = {
   name: "Palash Sadhwani",
   role: "Software Developer | AI & Systems Enthusiast",
-  tagline: "Building scalable systems, real-time applications, and AI-driven solutions",
+  tagline:
+    "I build real-time systems, AI-driven tools, and automation software that solve real-world problems.",
   about:
     "Computer Science undergraduate with a strong foundation in Data Structures, System Design, and Machine Learning. I build real-time applications, automation tools, and explainable AI systems with a focus on performance and scalability. Passionate about creating impactful products that combine engineering with intelligent systems.",
   location: "Nagpur, India",
@@ -28,7 +29,7 @@ export const PROJECTS = [
   {
     title: "X-NIDS – Explainable Intrusion Detection System",
     description:
-      "Developed a machine learning-based intrusion detection system using CICIDS2017 dataset with explainable AI using SHAP.",
+      "Problem: opaque intrusion alerts. Solution: trained an XGBoost IDS on CICIDS2017 with SHAP explainability. Impact: high detection accuracy with a real-time risk dashboard.",
     tags: ["Python", "XGBoost", "Scikit-learn", "SHAP", "Streamlit"],
     impact: "High detection accuracy with explainability and real-time risk dashboard",
     github: "YOUR_GITHUB_LINK_HERE",
@@ -37,7 +38,7 @@ export const PROJECTS = [
   {
     title: "Real-Time Messaging Android Application",
     description:
-      "Built a WhatsApp-style real-time messaging app using Firebase with authentication and read receipts.",
+      "Problem: unreliable chat sync. Solution: built a WhatsApp-style app on Firebase with auth + read receipts. Impact: seamless multi-user messaging with reliable real-time synchronization.",
     tags: ["Java", "XML", "Firebase", "Firestore"],
     impact: "Reliable real-time communication tested with multiple users",
     github: "YOUR_GITHUB_LINK_HERE",
@@ -46,7 +47,7 @@ export const PROJECTS = [
   {
     title: "Lead Automation Software",
     description:
-      "Developed a browser automation tool for lead workflows using Playwright with persistent sessions and structured storage.",
+      "Problem: repetitive lead workflows. Solution: automated multi-step browser flows with Playwright, persistent sessions, and SQLite storage. Impact: faster execution and improved operator efficiency.",
     tags: ["JavaScript", "Playwright", "SQLite"],
     impact: "Automated multi-step workflows and improved efficiency",
     github: "YOUR_GITHUB_LINK_HERE",
@@ -55,7 +56,7 @@ export const PROJECTS = [
   {
     title: "Work-Hours vs Productivity Analysis",
     description:
-      "Analyzed productivity trends across 35+ countries using Power BI and correlation analysis.",
+      "Problem: unclear productivity drivers at scale. Solution: analyzed 35+ countries in Power BI with correlation trends. Impact: surfaced strong negative correlations (down to -0.89).",
     tags: ["Power BI", "Excel", "Python"],
     impact: "Identified strong negative correlations (up to -0.89)",
     github: "YOUR_GITHUB_LINK_HERE",
@@ -64,7 +65,7 @@ export const PROJECTS = [
   {
     title: "Secretly – Image Encryption Application",
     description:
-      "Built an image encryption system with reversible encoding ensuring secure transformation.",
+      "Problem: protect images without losing reversibility. Solution: built a reversible image encryption/decryption pipeline on Android. Impact: 100% accurate round-trip transformation.",
     tags: ["Java", "Android Studio"],
     impact: "100% accurate encryption-decryption",
     github: "YOUR_GITHUB_LINK_HERE",
@@ -73,7 +74,7 @@ export const PROJECTS = [
   {
     title: "Advanced Text Editor",
     description:
-      "Developed a multi-tab editor with TTS and dictionary integration using multithreading.",
+      "Problem: UI lag in feature-rich editors. Solution: shipped a multi-tab editor with TTS + dictionary using multithreading. Impact: smoother UX and improved responsiveness under load.",
     tags: ["Python", "Tkinter"],
     impact: "Improved UI responsiveness",
     github: "YOUR_GITHUB_LINK_HERE",
@@ -82,7 +83,7 @@ export const PROJECTS = [
   {
     title: "Data Processing Pipeline",
     description:
-      "Built a scalable pipeline for scraping and processing data for 233 countries.",
+      "Problem: slow, messy global data processing. Solution: built a scalable scrape→clean→process pipeline for 233 countries. Impact: improved processing efficiency with structured outputs.",
     tags: ["Python", "Pandas"],
     impact: "Improved processing efficiency",
     github: "YOUR_GITHUB_LINK_HERE",
@@ -97,11 +98,16 @@ export const TOP_PROJECTS = [
 ];
 
 export const WHY_HIRE_ME = [
-  "System-first engineer: I optimize for scalability, latency, and reliability.",
-  "Real-time + automation experience with clean architecture and measurable impact.",
-  "AI + explainability: I build ML systems that can be trusted and understood.",
-  "Strong fundamentals in DSA and system design with product-focused execution.",
+  "Strong foundation in Data Structures and System Design",
+  "Experience building real-time and scalable systems",
+  "Hands-on with AI/ML and data-driven applications",
+  "Focus on performance, clean architecture, and usability",
 ];
+
+export const PROOF = {
+  dsaSolved: null,
+  githubStreak: null,
+};
 
 export const SKILLS = {
   languages: ["C++", "Java", "Python", "C"],

@@ -1,9 +1,8 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { getDeviceTier } from "@/lib/device";
 
@@ -17,97 +16,206 @@ function mulberry32(seed) {
   };
 }
 
-function Particles({ count = 700, radius = 8, depth = 10, mobile = false }) {
-  const points = useRef(null);
+function GlassPanels({ tier }) {
+  const group = useRef(null);
+  const hover = useRef(false);
 
-  const geom = useMemo(() => {
-    const rand = mulberry32(
-      Math.floor(count * 97 + radius * 31 + depth * 13 + (mobile ? 7 : 3)),
-    );
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const r = radius * (0.25 + rand() * 0.75);
-      const theta = rand() * Math.PI * 2;
-      const y = (rand() - 0.5) * depth;
-      positions[i * 3 + 0] = Math.cos(theta) * r;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = Math.sin(theta) * r;
+  const mat = useMemo(() => {
+    return new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color("#0b1020"),
+      roughness: 0.18,
+      metalness: 0.12,
+      transmission: 0.82,
+      thickness: 0.6,
+      transparent: true,
+      opacity: 0.35,
+      clearcoat: 1,
+      clearcoatRoughness: 0.22,
+    });
+  }, []);
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime();
+    const g = group.current;
+    if (!g) return;
+    g.position.y = Math.sin(t * 0.55) * (tier === "low" ? 0.03 : 0.06);
+    g.rotation.y = t * 0.08;
+    mat.opacity = THREE.MathUtils.lerp(mat.opacity, hover.current ? 0.48 : 0.35, 0.12);
+  });
+
+  return (
+    <group ref={group} position={[0, 0.05, 0.2]}>
+      <mesh
+        position={[-0.85, 0.22, 0.35]}
+        rotation={[0.0, 0.35, 0]}
+        material={mat}
+        onPointerOver={() => (hover.current = true)}
+        onPointerOut={() => (hover.current = false)}
+      >
+        <planeGeometry args={[1.15, 0.72]} />
+      </mesh>
+      <mesh
+        position={[0.78, 0.05, 0.15]}
+        rotation={[0.02, -0.35, 0]}
+        material={mat}
+        onPointerOver={() => (hover.current = true)}
+        onPointerOut={() => (hover.current = false)}
+      >
+        <planeGeometry args={[1.05, 0.64]} />
+      </mesh>
+      <mesh
+        position={[0.0, -0.25, -0.2]}
+        rotation={[-0.04, 0.0, 0]}
+        material={mat}
+        onPointerOver={() => (hover.current = true)}
+        onPointerOut={() => (hover.current = false)}
+      >
+        <planeGeometry args={[1.45, 0.5]} />
+      </mesh>
+    </group>
+  );
+}
+
+function AiNodeNetwork({ tier }) {
+  const group = useRef(null);
+  const nodes = useMemo(() => {
+    const n = tier === "low" ? 8 : tier === "mobile" ? 12 : 18;
+    const rand = mulberry32(1337 + n * 17);
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      pts.push(
+        new THREE.Vector3(
+          (rand() - 0.5) * 2.3,
+          (rand() - 0.5) * 1.4,
+          (rand() - 0.5) * 1.3,
+        ),
+      );
+    }
+    return pts;
+  }, [tier]);
+
+  const edges = useMemo(() => {
+    const pairs = [];
+    for (let i = 0; i < nodes.length; i++) {
+      // connect to 2 nearest neighbors
+      const d = nodes
+        .map((p, j) => ({ j, dist: nodes[i].distanceToSquared(p) }))
+        .filter((x) => x.j !== i)
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, 2);
+      for (const x of d) pairs.push([i, x.j]);
+    }
+    return pairs;
+  }, [nodes]);
+
+  const lineGeom = useMemo(() => {
+    const positions = new Float32Array(edges.length * 2 * 3);
+    let k = 0;
+    for (const [a, b] of edges) {
+      const pa = nodes[a];
+      const pb = nodes[b];
+      positions[k++] = pa.x;
+      positions[k++] = pa.y;
+      positions[k++] = pa.z;
+      positions[k++] = pb.x;
+      positions[k++] = pb.y;
+      positions[k++] = pb.z;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     return g;
-  }, [count, depth, radius, mobile]);
+  }, [edges, nodes]);
 
-  const mat = useMemo(() => {
-    return new THREE.PointsMaterial({
-      size: mobile ? 0.018 : 0.022,
-      color: new THREE.Color("#c7d2fe"),
-      transparent: true,
-      opacity: mobile ? 0.4 : 0.55,
-      depthWrite: false,
-    });
-  }, [mobile]);
-
-  useFrame((state) => {
-    const t = state.clock.getElapsedTime();
-    if (points.current) {
-      points.current.rotation.y = t * 0.04;
-      points.current.rotation.x = Math.sin(t * 0.2) * 0.05;
-    }
-  });
-
-  return <points ref={points} geometry={geom} material={mat} />;
-}
-
-function FloatingLabObjects({ mobile = false }) {
-  const group = useRef(null);
-  const cyan = useMemo(() => new THREE.Color("#22d3ee"), []);
-  const violet = useMemo(() => new THREE.Color("#a78bfa"), []);
-
-  const matA = useMemo(
+  const lineMat = useMemo(
     () =>
-      new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#0b1020"),
-        metalness: 0.75,
-        roughness: 0.22,
-        emissive: cyan,
-        emissiveIntensity: mobile ? 0.35 : 0.55,
+      new THREE.LineBasicMaterial({
+        color: new THREE.Color("#67e8f9"),
+        transparent: true,
+        opacity: tier === "low" ? 0.18 : 0.24,
       }),
-    [cyan, mobile],
+    [tier],
   );
 
-  const matB = useMemo(
+  const nodeMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#090a14"),
-        metalness: 0.75,
+        color: new THREE.Color("#05060a"),
+        emissive: new THREE.Color("#a78bfa"),
+        emissiveIntensity: tier === "low" ? 0.35 : 0.55,
+        metalness: 0.4,
         roughness: 0.25,
-        emissive: violet,
-        emissiveIntensity: mobile ? 0.32 : 0.52,
       }),
-    [mobile, violet],
+    [tier],
   );
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const g = group.current;
     if (!g) return;
-    g.rotation.y = t * 0.18;
-    g.position.y = Math.sin(t * 0.7) * (mobile ? 0.06 : 0.09);
+    g.rotation.y = t * 0.1;
+    g.rotation.x = Math.sin(t * 0.25) * 0.06;
   });
 
   return (
     <group ref={group} position={[0, 0, 0]}>
-      <mesh position={[-0.9, 0.1, 0]} material={matA} castShadow>
-        <boxGeometry args={[0.55, 0.55, 0.55]} />
-      </mesh>
-      <mesh position={[0.85, -0.05, -0.15]} material={matB} castShadow>
-        <sphereGeometry args={[0.36, 40, 40]} />
-      </mesh>
-      <mesh position={[0.0, 0.15, 0.55]} material={matA} castShadow>
-        <torusGeometry args={[0.42, 0.13, 20, 60]} />
-      </mesh>
+      <lineSegments geometry={lineGeom} material={lineMat} />
+      {nodes.map((p, i) => (
+        <mesh key={i} position={p} material={nodeMat}>
+          <sphereGeometry args={[tier === "low" ? 0.03 : 0.04, 18, 18]} />
+        </mesh>
+      ))}
     </group>
+  );
+}
+
+function CoreSystem({ tier }) {
+  const ref = useRef(null);
+  const hover = useRef(false);
+  const pulse = useRef(0);
+
+  const mat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color("#0b1020"),
+        roughness: 0.22,
+        metalness: 0.6,
+        transmission: 0.55,
+        thickness: 0.8,
+        clearcoat: 1,
+        clearcoatRoughness: 0.2,
+        emissive: new THREE.Color("#22d3ee"),
+        emissiveIntensity: tier === "low" ? 0.25 : 0.42,
+      }),
+    [tier],
+  );
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime();
+    const m = ref.current;
+    if (!m) return;
+    m.rotation.y = t * 0.35;
+    m.rotation.x = Math.sin(t * 0.3) * 0.12;
+    m.position.y = Math.sin(t * 0.65) * (tier === "low" ? 0.03 : 0.06);
+
+    pulse.current = Math.max(0, pulse.current - 0.02);
+    const e = (tier === "low" ? 0.25 : 0.42) + (hover.current ? 0.18 : 0) + pulse.current * 0.35;
+    mat.emissiveIntensity = THREE.MathUtils.lerp(mat.emissiveIntensity, e, 0.12);
+    m.scale.setScalar(THREE.MathUtils.lerp(m.scale.x, 1 + pulse.current * 0.06, 0.2));
+  });
+
+  return (
+    <mesh
+      ref={ref}
+      position={[0, 0.05, 0]}
+      material={mat}
+      onPointerOver={() => (hover.current = true)}
+      onPointerOut={() => (hover.current = false)}
+      onPointerDown={() => {
+        pulse.current = Math.min(1, pulse.current + 0.9);
+      }}
+    >
+      <icosahedronGeometry args={[0.42, tier === "low" ? 0 : 1]} />
+    </mesh>
   );
 }
 
@@ -216,33 +324,24 @@ function Scene({ tier }) {
 
   return (
     <>
-      <fog attach="fog" args={["#05060a", 2.4, low ? 10 : 13]} />
+      <fog attach="fog" args={["#05060a", 2.8, low ? 9 : 12]} />
 
-      <ambientLight intensity={low ? 0.35 : 0.45} />
-      <pointLight position={[2.2, 1.4, 2.6]} intensity={low ? 12 : 18} color="#22d3ee" />
-      <pointLight position={[-2.2, -1.0, 2.4]} intensity={low ? 10 : 16} color="#a78bfa" />
-      <directionalLight position={[0, 2.6, 1.0]} intensity={low ? 0.35 : 0.5} />
+      <ambientLight intensity={low ? 0.32 : 0.42} />
+      <pointLight position={[2.2, 1.3, 2.6]} intensity={low ? 10 : 16} color="#22d3ee" />
+      <pointLight position={[-2.0, -1.0, 2.4]} intensity={low ? 9 : 14} color="#a78bfa" />
+      <directionalLight position={[0.3, 2.6, 1.0]} intensity={low ? 0.28 : 0.42} />
 
-      <Suspense fallback={null}>
-        <Environment preset="city" />
-      </Suspense>
-
-      <Particles
-        mobile={mobile || low}
-        count={low ? 420 : mobile ? 520 : 780}
-        radius={low ? 6.2 : 8}
-        depth={low ? 7 : 10}
-      />
-
-      <FloatingLabObjects mobile={mobile || low} />
+      <AiNodeNetwork tier={tier} />
+      <GlassPanels tier={tier} />
+      <CoreSystem tier={tier} />
       <LabScanWow enabled={!mobile && !low} />
       <CameraRig tier={tier} />
 
       {!low && (
         <EffectComposer multisampling={mobile ? 0 : 2}>
           <Bloom
-            intensity={mobile ? 0.55 : 0.8}
-            luminanceThreshold={0.22}
+            intensity={mobile ? 0.45 : 0.65}
+            luminanceThreshold={0.3}
             luminanceSmoothing={0.9}
           />
           <Vignette eskil={false} offset={0.2} darkness={0.7} />

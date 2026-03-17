@@ -8,6 +8,7 @@ import Hero from "@/components/sections/Hero";
 import Journey from "@/components/sections/Journey";
 import Projects from "@/components/sections/Projects";
 import QuickResume from "@/components/sections/QuickResume";
+import WhyHireMe from "@/components/sections/WhyHireMe";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 
@@ -34,6 +35,7 @@ function App() {
         <Hero />
         <About />
         <Projects />
+        <WhyHireMe />
         <QuickResume />
         <Journey />
         <Contact />
